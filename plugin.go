@@ -17,7 +17,7 @@ import (
 
 const (
 	pluginID      = "cpa-context"
-	pluginVersion = "0.16.1"
+	pluginVersion = "0.16.2"
 	pluginRepo    = "https://github.com/thebtf/cpa-context"
 )
 
@@ -103,7 +103,7 @@ func (p *plugin) attachJournal(path string) {
 	p.store.mu.Lock()
 	defer p.store.mu.Unlock()
 	for _, snap := range snaps {
-		p.store.applyToSessionLocked(snap)
+		p.store.updateSessionLocked(snap)
 		p.store.recent = append(p.store.recent, snap)
 		if snap.SessionID != "" {
 			p.store.bySession[snap.SessionID] = append(p.store.bySession[snap.SessionID], snap)

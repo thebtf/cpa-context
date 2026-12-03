@@ -194,7 +194,6 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check checksums.txt
-          version="${GITHUB_REF_NAME#v}"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "cpa-context $GITHUB_REF_NAME" \
             --notes "Context composition dashboard for CLIProxyAPI $CPA_VERSION.
