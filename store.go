@@ -413,8 +413,14 @@ func isDelegation(snap *snapshot) bool {
 		!snap.IsFork && !snap.Compaction && !isDerivedForkID(snap.SessionID)
 }
 
-// applyToSessionLocked folds one finished snapshot into its session aggregate.
+// applyToSessionLocked handles a new observation, including any events it produces.
 func (s *store) applyToSessionLocked(snap *snapshot) {
+	sess := s.updateSessionLocked(snap)
+	s.recordEventsLocked(sess, snap)
+}
+
+// Journal replay shares the aggregate update, but reads its events from disk.
+func (s *store) updateSessionLocked(snap *snapshot) *session {
 	// A request with no session identity must not be folded into one shared
 	// bucket: unrelated calls would look like a single growing conversation.
 	// Key it by its own request so each stands alone and says why.
@@ -535,12 +541,11 @@ func (s *store) applyToSessionLocked(snap *snapshot) {
 		sess.MaxOutput = int64(snap.MaxTokens)
 	}
 
-	s.recordEventsLocked(sess, snap)
-
 	// The cap is enforced here, once this request has set LastSeen. Evicting any
 	// earlier compared a brand-new session, whose LastSeen is still zero, against
 	// the others and dropped the newest conversation instead of the oldest.
 	s.evictSessionsLocked()
+	return sess
 }
 
 // recordEventsLocked derives window-change events from the snapshot sequence.

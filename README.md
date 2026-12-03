@@ -86,7 +86,8 @@ Each CPA stores its own traffic. A child on a second instance can identify its p
 ## Storage
 
 Observations are written to SQLite in `data_dir` and replayed at startup, so a
-restart keeps the history. The journal is bounded twice: by a thirty-day
+restart restores session totals and the saved event history without creating new events.
+Existing duplicate events are not removed. The journal is bounded twice: by a thirty-day
 retention window and by the same row ceiling memory keeps, applied at startup and
 on a slow ticker. A file that is unreadable, or whose tables have another shape,
 is rebuilt rather than trusted; a file that is not a database at all falls back
